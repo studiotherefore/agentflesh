@@ -1,6 +1,6 @@
 {
   "name": "agentflesh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Looks for the Claude desktop app's Code tab: themes you design live in an editor, a backdrop that lights only when you're needed, and optional edit and shell cards.",
   "author": {
     "name": "studiotherefore"

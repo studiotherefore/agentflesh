@@ -2,6 +2,8 @@
 
 Looks for the Claude desktop app's **Code tab**. Pick a look, or design your own in an editor while the real conversation beside it changes as you go.
 
+**New here? Start with the [picture guide](GUIDE.md).** No terminal needed.
+
 ![The backdrop through a turn, then each look](docs/agentflesh.gif)
 
 AgentFlesh is a mod for Claude Code. It uses the app's own theme support, so your conversation stays real text: you can still select, copy and search it, and screen readers work as before. On top of the theme it adds three things:

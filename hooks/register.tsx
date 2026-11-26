@@ -485,7 +485,9 @@ export const register: Register = on => {
     if (arg !== '') return { text: `AgentFlesh doesn't know "${e.args.trim()}". Try: off, on, status, or nothing to open the editor.` }
 
     if (!(await $.session.surfaces()).some(s => s === 'desktop')) return { text: `AgentFlesh is for the desktop app. The editor is at ${URL}` }
-    if (!(await ensureServer($))) return { text: `AgentFlesh: the editor's server didn't start. Try: python3 "${$.plugin.root}/server.py"` }
+    // The editor needs python3. On a Mac without Apple's developer tools, the first
+    // try makes macOS offer to install them; once they're in, the next try works.
+    if (!(await ensureServer($))) return { text: `AgentFlesh: the editor couldn't start. If macOS asked to install developer tools, install them and run /agentflesh again. Otherwise, in a terminal: python3 "${$.plugin.root}/server.py"` }
     const url = `${URL}?session=${encodeURIComponent(await $.session.id())}`
     // A mod can't reach the app's browser pane itself, so ask Claude to open it.
     // A submit inside command.run would wait on the turn this hook holds, so a
