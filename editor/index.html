@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentFlesh</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23101215'/><path d='M8 13V8h5M19 8h5v5M24 19v5h-5M13 24H8v-5' fill='none' stroke='%2393a6ff' stroke-width='2'/></svg>">
+<style>
+/* The editor's own chrome: fixed, quiet, dark. Only the preview wears the look. */
+:root {
+  --bg: #0b0c0f; --panel: #121419; --panel-2: #171a20; --line: #23272f; --line-hi: #333944;
+  --text: #e7e9ee; --text-2: #a3a9b5; --text-3: #6b717d;
+  --accent: #93a6ff; --warn: #f0b45a; --bad: #f07a7a; --good: #6fd3a0;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 13px/1.45 var(--ui); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.label { font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.hint { color: var(--text-3); font-size: 11.5px; line-height: 1.4; }
+
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 16px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: .01em; }
+.brand svg { display: block; }
+.grow { flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px;
+  font: 500 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); background: none; white-space: nowrap; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+.pill.good::before { background: var(--good); } .pill.bad::before { background: var(--bad); } .pill.warn::before { background: var(--warn); }
+.pill.bad { color: var(--text); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+button.pill:hover { border-color: var(--line-hi); }
+.switch { display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 12px; cursor: pointer; user-select: none; }
+.switch input { appearance: none; width: 26px; height: 15px; border-radius: 99px; background: var(--line); position: relative; margin: 0; cursor: pointer; transition: background .2s; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--text-2); transition: transform .2s, background .2s; }
+.switch input:checked { background: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.switch input:checked::after { transform: translateX(11px); background: var(--text); }
+
+.btn { padding: 5px 11px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; color: var(--text); }
+.btn:hover:not(:disabled) { border-color: var(--line-hi); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+.btn.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
+.btn.ghost { background: none; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover:not(:disabled) { color: var(--text); border-color: var(--line); }
+
+/* Layout */
+.rail-wrap { padding: 12px 16px 10px; border-bottom: 1px solid var(--line); }
+.rail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 9px; }
+#lookActions { display: flex; flex-wrap: wrap; gap: 6px; }
+.rail { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; }
+.look { flex: 0 0 176px; position: relative; text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+  transition: border-color .2s, transform .2s; cursor: pointer; }
+.look:hover { border-color: var(--line-hi); transform: translateY(-1px); }
+.look[aria-pressed="true"] { border-color: var(--accent); background: var(--panel-2); }
+.look .sw { display: flex; height: 22px; border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+.look .sw span { flex: 1; } .look .sw span:first-child { flex: 2.4; }
+.look .nm { font-weight: 600; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+.look .tg { color: var(--text-3); font-size: 11.5px; margin-top: 2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tag { font: 500 9.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 4px; color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.tag.draft { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.look.new { display: grid; place-items: center; color: var(--text-3); border-style: dashed; min-height: 88px; }
+.look.new:hover { color: var(--text); }
+.newform { display: flex; gap: 6px; align-items: center; }
+.newform input { width: 170px; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line-hi); background: var(--panel); }
+
+.wrap { display: grid; grid-template-columns: minmax(360px, 420px) 1fr; height: calc(100vh - 47px - 150px); min-height: 520px; }
+.controls { border-right: 1px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; }
+.stage { overflow-y: auto; padding: 14px 18px 40px; }
+@media (max-width: 900px) { .wrap { display: block; height: auto; } .controls { border-right: none; border-bottom: 1px solid var(--line); } #editing { display: none; } .top .grow { display: none; } }
+
+.tabs { display: flex; gap: 2px; padding: 8px 12px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.tab { padding: 7px 10px 9px; border: none; background: none; color: var(--text-3); font-size: 12.5px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab:hover { color: var(--text-2); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.panel { padding: 6px 16px 24px; }
+.group { padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.group:last-child { border-bottom: none; }
+.group > .label { display: block; margin-bottom: 10px; }
+.group > .hint { margin: -4px 0 10px; }
+
+.row { display: grid; grid-template-columns: 118px 1fr; align-items: center; gap: 10px; min-height: 30px; margin-bottom: 4px; }
+.row > span { color: var(--text-2); font-size: 12px; }
+.row .ctl { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { border: none; background: none; padding: 4px 8px; font-size: 11.5px; color: var(--text-3); border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: none; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); }
+.hex { width: 84px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font: 12px var(--mono); }
+.hex.bad { border-color: var(--bad); }
+input[type="color"] { width: 26px; height: 26px; padding: 0; border: 1px solid var(--line-hi); border-radius: 6px; background: none; cursor: pointer; flex: none; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; } input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
+select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-size: 12px; max-width: 100%; }
+input[type="range"] { flex: 1; min-width: 60px; accent-color: var(--accent); }
+.num { width: 34px; text-align: right; font: 12px var(--mono); color: var(--text-2); }
+.auto { font-size: 11px; color: var(--text-3); display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; cursor: pointer; }
+.auto input { margin: 0; accent-color: var(--accent); }
+.off { opacity: .4; pointer-events: none; }
+textarea { width: 100%; min-height: 380px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font: 11.5px/1.5 var(--mono); resize: vertical; }
+input.text { width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.chips { display: flex; gap: 4px; align-items: center; }
+.chip { min-width: 26px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--line); background: none; font: 11.5px var(--mono); color: var(--text-3); }
+.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
+
+/* Problems */
+.problems { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 14px; }
+.problems summary, .problems .head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; cursor: pointer; list-style: none; font-size: 12.5px; }
+.problems summary::-webkit-details-marker { display: none; }
+.problems ul { margin: 0; padding: 0 12px 10px 28px; color: var(--text-2); font-size: 12px; }
+.problems li { margin: 4px 0; }
+.problems li.block { color: var(--bad); }
+.problems .ok { color: var(--good); }
+
+/* Preview */
+.stage-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.app { border-radius: 12px; border: 1px solid var(--line); overflow: hidden; }
+.app .chrome { display: flex; align-items: center; gap: 6px; padding: 9px 12px; font: 11px var(--mono); }
+.app .chrome i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.convo { padding: 18px 22px 8px; display: flex; flex-direction: column; gap: 14px; }
+.m { position: relative; max-width: 86%; }
+.m.user { align-self: flex-end; }
+.m .fr { position: absolute; inset: 0; border-style: solid; pointer-events: none; z-index: 0; }
+.m .in { position: relative; z-index: 1; }
+.m p { margin: 0 0 .6em; } .m p:last-child { margin-bottom: 0; }
+.m h3 { margin: 0 0 .4em; }
+.m ul { margin: 0 0 .6em; padding-left: 1.3em; }
+.m code { font-family: var(--mono); font-size: .9em; padding: 1px 4px; border-radius: 4px; }
+.t { display: flex; gap: 8px; align-items: baseline; width: fit-content; max-width: 100%; }
+.t b { font-weight: 500; }
+.codeblock { border-radius: 8px; padding: 10px 12px; font: 12px/1.55 var(--mono); white-space: pre; overflow-x: auto; }
+.appown { position: relative; }
+.codeblock.appown { padding-top: 26px; }
+.appown::after { content: "app's own look"; position: absolute; top: 6px; right: 8px; font: 9.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; opacity: .55; }
+.perm { border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.perm .acts { display: flex; gap: 6px; }
+.perm .acts span { padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+.composer { margin: 6px 22px 18px; border-radius: 12px; padding: 12px 14px; font-size: 13px; }
+.note { margin-top: 10px; }
+/* ?view=preview: the preview alone, for pictures of a look. */
+body.only-preview .top, body.only-preview .rail-wrap, body.only-preview .controls, body.only-preview #problems,
+body.only-preview .stage-head, body.only-preview .note { display: none; }
+body.only-preview .wrap { display: block; height: auto; }
+body.only-preview .stage { padding: 0; overflow: visible; }
+body.only-preview .app { border: none; border-radius: 0; }
+body.only-preview .appown::after { content: none; }
+body.only-preview .codeblock.appown { padding-top: 10px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="18" height="18" viewBox="0 0 18 18"><path d="M1.5 6V1.5H6M12 1.5h4.5V6M16.5 12v4.5H12M6 16.5H1.5V12" fill="none" stroke="#93a6ff" stroke-width="1.4"/></svg>
+    AgentFlesh
+  </div>
+  <span class="hint" id="editing"></span>
+  <span class="grow"></span>
+  <span class="pill" id="paint">Checking…</span>
+  <span class="pill" id="saveState">Saved</span>
+  <label class="switch" title="Save each change at once, so sessions using this look change within a second"><input type="checkbox" id="live"> Live</label>
+  <button class="btn" id="saveBtn">Save</button>
+  <button class="pill" id="sessionPill" hidden title="This session only"></button>
+</header>
+
+<section class="rail-wrap">
+  <div class="rail-head">
+    <span class="label">Looks</span>
+    <span class="grow"></span>
+    <span id="newForm" class="newform" hidden><input id="newName" placeholder="Name of the new look" maxlength="40"><button class="btn primary" id="newGo">Create</button><button class="btn ghost" id="newCancel">Cancel</button></span>
+    <span id="lookActions">
+      <button class="btn primary" id="useBtn">Use everywhere</button>
+      <button class="btn" id="revertBtn" title="Back to how this look was when the editor opened">Revert</button>
+      <button class="btn danger" id="deleteBtn">Delete</button>
+    </span>
+  </div>
+  <div class="rail" id="rail"></div>
+</section>
+
+<main class="wrap">
+  <section class="controls">
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <div class="panel" id="panel"></div>
+  </section>
+  <section class="stage">
+    <div id="problems"></div>
+    <div class="stage-head">
+      <span class="label">Preview</span>
+      <span class="seg" id="modeSeg"></span>
+      <span class="seg" id="sizeSeg"></span>
+      <span class="seg" id="phaseSeg" title="What the session backdrop shows at each moment"></span>
+      <span class="grow"></span>
+      <span class="hint">A sketch of the Code tab. The app itself is the real preview: with Live on, sessions using this look change as you edit.</span>
+    </div>
+    <div id="preview"></div>
+  </section>
+</main>
+
+<script type="module">
+import { makeColors } from '/make-colors.js'
+import { pageColour, sceneSvg } from '/scene.js'
+import { diffCard, shellCard } from '/cards.js'
+import { cardStyle, nameTable } from '/palette.js'
+
+// ---------- Constants ----------
+const SESSION = new URLSearchParams(location.search).get('session')
+const ANCHORS = ['surface-0', 'surface-1', 'surface-2', 'surface-3', 'text-primary', 'text-secondary', 'text-muted']
+const REQUIRED = new Set(['surface-0', 'text-primary'])
+const ANCHOR_HINT = { 'surface-0': 'Page', 'surface-1': 'Cards', 'surface-2': 'Panels', 'surface-3': 'Menus', 'text-primary': 'Text', 'text-secondary': 'Softer text', 'text-muted': 'Faint text' }
+const ROLES = ['accent', 'danger', 'success', 'warning', 'pro']
+const ROLE_HINT = { accent: 'Links, focus, code keywords', danger: 'Errors, code names', success: 'Done, code strings', warning: 'Waiting, code variables', pro: 'Code literals' }
+const DEFAULTS = {
+  dark: { 'surface-0': '#101215', 'surface-1': '#181b20', 'surface-2': '#1f232a', 'surface-3': '#1f232a', 'text-primary': '#e9ebef', 'text-secondary': '#aeb5c0', 'text-muted': '#828a97' },
+  light: { 'surface-0': '#eef0f3', 'surface-1': '#f5f6f8', 'surface-2': '#fbfbfc', 'surface-3': '#fbfbfc', 'text-primary': '#1b1d22', 'text-secondary': '#454b56', 'text-muted': '#5d6470' },
+}
+const FAMILIES = ['sans', 'serif', 'mono', 'code', 'cursive']
+const CSS_FAMILY = { sans: 'system-ui, -apple-system, sans-serif', serif: 'ui-serif, "New York", Georgia, serif', mono: 'ui-monospace, "SF Mono", Menlo, monospace', code: 'ui-monospace, "SF Mono", Menlo, monospace', cursive: '"Apple Chancery", "Snell Roundhand", cursive' }
+const WEIGHTS = ['regular', 'medium', 'semibold', 'bold']
+const CSS_WEIGHT = { regular: 400, medium: 500, semibold: 600, bold: 700 }
+const NAMES = ['surface-0', 'surface-1', 'surface-2', 'surface-3', 'text-primary', 'text-secondary', 'text-muted', 'text-accent', 'text-danger', 'text-success', 'text-warning', 'text-pro', 'fill-accent', 'border', 'border-strong', 'border-stronger', 'transparent']
+const SHADOWS = {
+  none: undefined,
+  soft: { y: 2, blur: 8, color: '#00000059' },
+  lifted: { y: 6, blur: 18, color: '#00000080' },
+  glow: { y: 0, blur: 14, color: '#93a6ff33' },
+}
+// Frames: nine-slice drawings in a 48-unit box, corners 12 units. The corners draw
+// once and the edges stretch, so each frame fits a message of any size.
+const FRAMES = {
+  none: { label: 'None' },
+  crop: { label: 'Crop marks', paths: (bg, ink) => [{ d: 'M0 0H48V48H0Z', color: bg },
+    { d: 'M1.5 9V1.5H9', strokeWidth: 1, color: ink }, { d: 'M39 1.5H46.5V9', strokeWidth: 1, color: ink },
+    { d: 'M46.5 39V46.5H39', strokeWidth: 1, color: ink }, { d: 'M9 46.5H1.5V39', strokeWidth: 1, color: ink }] },
+  edge: { label: 'Left edge', paths: (bg, ink) => [{ d: 'M0 0H48V48H0Z', color: bg }, { d: 'M0 0H2.5V48H0Z', color: ink }] },
+  underline: { label: 'Underline', paths: (bg, ink) => [{ d: 'M0 0H48V48H0Z', color: bg }, { d: 'M0 46.5H48V48H0Z', color: ink }] },
+  tab: { label: 'Tab', paths: (bg, ink) => [{ d: 'M0 0H48V48H0Z', color: bg }, { d: 'M3 0H11V2.5H3Z', color: ink }] },
+  fold: { label: 'Folded corner', paths: (bg, ink) => [{ d: 'M0 0H48V38L38 48H0Z', color: bg }, { d: 'M38 48V38H48Z', color: ink }] },
+}
+const PARTS = { UserMessage: 'Your messages', AssistantMessage: "Claude's replies" }
+
+// ---------- State ----------
+let state = { looks: [], using: 'lightbox', session: null }
+let look = null                 // the look being edited
+const drafts = new Map()        // id → unsaved edits, kept while you switch looks
+const opened = new Map()        // id → the look as the editor first read it, for Revert
+const savedText = new Map()     // id → what is on disk
+let tab = 'colours'
+let msgPart = 'UserMessage'
+let variant = 0
+let previewMode = 'dark'
+let textScale = 1
+let live = true
+try { live = localStorage.getItem('af-live') !== '0' } catch {}
+let made = null, madeError = null
+let saveTimer = 0
+let deleteArmed = false
+let SEM = {}
+let makeColorsSource = ''
+let scenePhase = 'needs'
+
+const $ = s => document.querySelector(s)
+const clone = v => JSON.parse(JSON.stringify(v))
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined)
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`)
+  return j
+}
+
+// ---------- Colour maths ----------
+const isHex = s => /^#[0-9a-f]{6}$/i.test(s)
+function rgba(c) {
+  if (!c || c[0] !== '#') return null
+  let h = c.slice(1)
+  if (h.length === 3 || h.length === 4) h = [...h].map(x => x + x).join('')
+  if (h.length !== 6 && h.length !== 8) return null
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1)
+}
+const toHex = rgb => '#' + rgb.slice(0, 3).map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')
+const over = (top, under) => { const a = rgba(top), b = rgba(under); if (!a || !b) return top; return toHex(a.slice(0, 3).map((v, i) => v * a[3] + b[i] * (1 - a[3]))) }
+const mix = (a, b, t) => { const x = rgba(a), y = rgba(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)) }
+const lum = c => { const v = rgba(c).slice(0, 3).map(x => x / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] }
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05) }
+
+// The design system's names, read from makeColors itself: "surface-1": ["gray-10", "gray-850"] (light, dark).
+async function loadNames() {
+  try {
+    const src = makeColorsSource = await (await fetch('/make-colors.js')).text()
+    // Each name: [light, dark], or one value for both ("border-strong": "alpha-3").
+    for (const m of src.matchAll(/"([a-z][a-z0-9-]*)": (?:\["([^"]+)", "([^"]+)"\]|"(@?[a-z][a-z0-9-]*(?:\/\d+)?)")/g)) if (!(m[1] in SEM)) SEM[m[1]] = m[4] ? [m[4], m[4]] : [m[2], m[3]]
+  } catch {}
+}
+
+/** A colour as the preview draws it: a raw colour, or a design-system name worked out from this look. */
+function colour(c, mode = previewMode, seen = 0) {
+  if (!c) return null
+  if (c === 'transparent') return 'transparent'
+  if (c[0] === '#') return c
+  const inputs = made?.theme?.inputs?.[mode] ?? {}
+  if (inputs[c]) return inputs[c]
+  const pair = SEM[c]
+  if (pair && seen < 8) {
+    const t = pair[mode === 'light' ? 0 : 1]
+    const m = /^@?([a-z0-9-]+)(?:\/(\d+))?$/.exec(t)
+    if (m) {
+      const base = colour(m[1], mode, seen + 1)
+      if (base && m[2]) return over(base + Math.round(+m[2] * 2.55).toString(16).padStart(2, '0'), colour('surface-0', mode, seen + 1) ?? '#000000')
+      if (base) return base
+    }
+  }
+  // Without the table: the look's own anchors and roles.
+  const a = look?.colors?.[mode]?.gray?.anchors ?? {}
+  if (a[c]) return a[c]
+  const role = /^(?:text|fill|bg|border)-(accent|danger|success|warning|pro)$/.exec(c)
+  if (role) return look?.colors?.roles?.[role[1]] ?? null
+  if (c === 'border') return mix(a['surface-0'] ?? '#101215', a['text-primary'] ?? '#e9ebef', 0.14)
+  return null
+}
+
+// ---------- Look helpers ----------
+const modesOf = l => l.colors.only ? [l.colors.only] : ['dark', 'light'].filter(m => l.colors[m])
+function setKey(obj, key, val) { if (val === undefined || val === '' || val === null) delete obj[key]; else obj[key] = val }
+function styleOf(l) { l.style ??= {}; return l.style }
+function rule(part) { const s = styleOf(look); s[part] ??= {}; return s[part] }
+function variants(part) { const r = styleOf(look)[part]; return Array.isArray(r) ? r : r ? [r] : [{}] }
+function msgRule() {
+  const s = styleOf(look)
+  if (Array.isArray(s[msgPart])) return s[msgPart][Math.min(variant, s[msgPart].length - 1)]
+  s[msgPart] ??= {}
+  return s[msgPart]
+}
+function prune() {
+  const s = look.style
+  if (!s) return
+  for (const k of Object.keys(s)) {
+    if (Array.isArray(s[k])) { if (s[k].length === 1) s[k] = s[k][0]; else continue }
+    if (s[k] && typeof s[k] === 'object' && Object.keys(s[k]).length === 0) delete s[k]
+  }
+  if (Object.keys(s).length === 0) delete look.style
+}
+function frameOf(part) { return look.editor?.frames?.[part] }
+function applyFrames() {
+  for (const part of Object.keys(PARTS)) {
+    const f = frameOf(part)
+    if (!f) continue
+    for (const r of variants(part)) {
+      if (f.kind === 'none' || !FRAMES[f.kind]?.paths) { delete r.fill; continue }
+      r.backgroundColor ??= 'surface-1'
+      r.fill = { vector: { viewBox: 48, slice: 12, paths: FRAMES[f.kind].paths(r.backgroundColor, f.color ?? 'text-muted') } }
+    }
+  }
+}
+
+// ---------- Change, check, save ----------
+function changed({ rerenderPanel = false } = {}) {
+  applyFrames()
+  prune()
+  check()
+  drafts.set(look.id, clone(look))
+  renderTop()
+  renderRail()
+  renderProblems()
+  renderPreview()
+  if (rerenderPanel) renderPanel()
+  if (live) { clearTimeout(saveTimer); saveTimer = setTimeout(() => save(true), 350) }
+}
+
+function check() {
+  try { made = makeColors(look.colors); madeError = null }
+  catch (error) { made = null; madeError = String(error.message ?? error) }
+}
+const blocking = () => madeError ? [madeError] : (made?.problems ?? []).filter(p => p.startsWith("Desktop won't paint"))
+
+async function save(auto = false) {
+  if (blocking().length) { if (!auto) flash('Not saved: Desktop won’t paint this look'); renderTop(); return }
+  const text = JSON.stringify(look)
+  if (text === savedText.get(look.id)) return
+  try {
+    await api('/api/look', { look })
+    // A built-in look saved is now your edited copy of it.
+    if (look.builtIn && !look.edited) { look.edited = true; drafts.set(look.id, clone(look)) }
+    savedText.set(look.id, JSON.stringify(look))
+    const i = state.looks.findIndex(l => l.id === look.id)
+    if (i >= 0) state.looks[i] = clone(look); else state.looks.push(clone(look))
+    renderTop(); renderRail()
+  } catch (e) { flash(`Not saved: ${e.message}`) }
+}
+
+let flashTimer = 0
+function flash(text) { const el = $('#saveState'); el.textContent = text; el.className = 'pill bad'; clearTimeout(flashTimer); flashTimer = setTimeout(renderTop, 3500) }
+
+// Style rules whose words fall under 3:1 draw in the app's own colours instead.
+function styleWarnings() {
+  const out = []
+  if (!look.style) return out
+  for (const mode of modesOf(look)) {
+    const page = colour('surface-0', mode)
+    const parts = [['Text', 'Body text'], ['Heading', 'Headings'], ['UserMessage', 'Your messages'], ['AssistantMessage', "Claude's replies"], ['ToolUse', 'Tool rows']]
+    for (const [part, name] of parts) {
+      const rs = Array.isArray(look.style[part]) ? look.style[part] : look.style[part] ? [look.style[part]] : []
+      rs.forEach((r, i) => {
+        const textCol = colour(r.color ?? (part === 'ToolUse' ? 'text-secondary' : 'text-primary'), mode)
+        if (!textCol || textCol === 'transparent' || !page) return
+        const behind = [colour(r.backgroundColor, mode) ?? page]
+        for (const p of r.fill?.vector?.paths ?? []) if (typeof p === 'object' && p.color && !p.strokeWidth) behind.push(colour(p.color, mode))
+        const worst = Math.min(...behind.filter(Boolean).map(b => contrast(textCol, over(b, page))))
+        if (worst < 3) out.push(`${name}${rs.length > 1 ? ` (variant ${i + 1})` : ''}: words are ${worst.toFixed(2)}:1 in ${mode} mode. Under 3:1 the app draws this part in its own colours.`)
+      })
+    }
+  }
+  return out
+}
+
+// ---------- Rendering: top bar and rail ----------
+function renderTop() {
+  $('#editing').textContent = look ? `Editing ${look.name}` : ''
+  const paint = $('#paint'), b = blocking()
+  paint.textContent = !look ? '' : b.length ? 'Won’t paint' : 'Paints'
+  paint.className = `pill ${b.length ? 'bad' : 'good'}`
+  const st = $('#saveState')
+  const dirty = look && JSON.stringify(look) !== savedText.get(look.id)
+  st.textContent = !look ? '' : b.length && dirty ? 'Held' : dirty ? (live ? 'Saving…' : 'Unsaved') : look.id === state.using ? 'Saved · in use' : 'Saved'
+  st.className = `pill ${b.length && dirty ? 'bad' : dirty ? 'warn' : 'good'}`
+  $('#live').checked = live
+  $('#saveBtn').hidden = live
+  $('#saveBtn').disabled = !dirty
+  const sp = $('#sessionPill')
+  if (state.session) {
+    sp.hidden = false
+    const off = state.session.mode === 'off'
+    sp.textContent = off ? 'This session: off' : 'This session: on'
+    sp.className = `pill ${off ? '' : 'good'}`
+  }
+  const inUse = look && look.id === state.using
+  $('#useBtn').disabled = !look || inUse
+  $('#useBtn').textContent = inUse ? 'In use everywhere' : 'Use everywhere'
+  // A built-in look can't be deleted; your edits to one can be undone.
+  const resettable = look?.builtIn && look.edited
+  $('#deleteBtn').disabled = !look || (look.builtIn ? !resettable : inUse)
+  $('#deleteBtn').textContent = deleteArmed ? (resettable ? 'Confirm reset' : 'Confirm delete') : resettable ? 'Reset to original' : 'Delete'
+  $('#deleteBtn').title = look?.builtIn ? (resettable ? 'Throw away your edits and go back to the look as it ships' : 'Built-in looks can\u2019t be deleted') : ''
+  $('#revertBtn').disabled = !look || !opened.has(look.id) || JSON.stringify(look) === opened.get(look.id)
+}
+
+function swatches(l) {
+  const mode = l.colors.only ?? 'dark'
+  const a = l.colors[mode]?.gray?.anchors ?? {}
+  return [a['surface-0'], a['surface-1'] ?? a['surface-0'], a['surface-2'] ?? a['surface-1'] ?? a['surface-0'], a['text-primary'], l.colors.roles?.accent ?? '#93a6ff']
+}
+
+function renderRail() {
+  const rail = $('#rail')
+  rail.innerHTML = ''
+  const list = state.looks.map(l => drafts.get(l.id) ?? l)
+  for (const l of list) {
+    const b = document.createElement('div')
+    b.className = 'look'
+    b.tabIndex = 0
+    b.setAttribute('role', 'button')
+    b.setAttribute('aria-pressed', String(look?.id === l.id))
+    const dirty = JSON.stringify(drafts.get(l.id) ?? l) !== savedText.get(l.id)
+    b.innerHTML = `<div class="sw">${swatches(l).map(c => `<span style="background:${esc(c ?? '#000')}"></span>`).join('')}</div>
+      <div class="nm">${esc(l.name)} ${l.id === state.using ? '<span class="tag">In use</span>' : ''} ${dirty ? '<span class="tag draft">Unsaved</span>' : l.builtIn && l.edited ? '<span class="tag draft" style="color:var(--text-2);background:var(--line)">Edited</span>' : ''}</div>
+      <div class="tg">${esc(l.about ?? '')}</div>`
+    b.onclick = () => select(l.id)
+    b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(l.id) } }
+    rail.append(b)
+  }
+  const n = document.createElement('button')
+  n.className = 'look new'
+  n.textContent = '+ New look from this one'
+  n.onclick = () => { $('#newForm').hidden = false; $('#lookActions').hidden = true; $('#newName').value = `${look.name} copy`; $('#newName').select() }
+  rail.append(n)
+}
+
+function select(id) {
+  const base = state.looks.find(l => l.id === id)
+  if (!base) return
+  look = clone(drafts.get(id) ?? base)
+  if (!opened.has(id)) opened.set(id, JSON.stringify(base))
+  if (!savedText.has(id)) savedText.set(id, JSON.stringify(base))
+  variant = 0
+  deleteArmed = false
+  const modes = modesOf(look)
+  if (!modes.includes(previewMode)) previewMode = modes[0]
+  check()
+  renderAll()
+}
+
+// ---------- Controls ----------
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild }
+function row(label, ...ctl) { const r = el(`<div class="row"><span>${esc(label)}</span><div class="ctl"></div></div>`); r.querySelector('.ctl').append(...ctl.filter(Boolean)); return r }
+function group(label, hint) { const g = el(`<div class="group"><span class="label">${esc(label)}</span></div>`); if (hint) g.append(el(`<div class="hint">${esc(hint)}</div>`)); return g }
+
+function seg(options, current, onPick) {
+  const s = el('<span class="seg"></span>')
+  for (const [value, label] of options) {
+    const b = el(`<button type="button">${esc(label)}</button>`)
+    b.setAttribute('aria-pressed', String(current === value))
+    b.onclick = () => onPick(value)
+    s.append(b)
+  }
+  return s
+}
+
+/** A six-digit hex colour: picker and text, kept in step. */
+function hexField(value, onSet) {
+  const pick = el(`<input type="color">`)
+  const text = el(`<input class="hex" spellcheck="false">`)
+  pick.value = isHex(value) ? value : '#000000'
+  text.value = value ?? ''
+  pick.oninput = () => { text.value = pick.value; text.classList.remove('bad'); onSet(pick.value) }
+  text.oninput = () => {
+    const v = text.value.trim().toLowerCase()
+    const ok = isHex(v)
+    text.classList.toggle('bad', !ok)
+    if (ok) { pick.value = v; onSet(v) }
+  }
+  const box = el('<span class="ctl" style="gap:6px"></span>')
+  box.append(pick, text)
+  return box
+}
+
+/** A colour in a style rule: the app's own, a name that follows the look, or a raw colour. */
+function styleColour(value, onSet, { unsetLabel = "App's own" } = {}) {
+  const sel = el('<select></select>')
+  const opts = [['', unsetLabel], ...NAMES.map(n => [n, n]), ['#', 'Custom colour…']]
+  for (const [v, l] of opts) sel.append(new Option(l, v))
+  const isRaw = typeof value === 'string' && value[0] === '#'
+  sel.value = !value ? '' : isRaw ? '#' : NAMES.includes(value) ? value : '#'
+  const box = el('<span class="ctl" style="gap:6px"></span>')
+  const sw = el('<span style="width:14px;height:14px;border-radius:4px;border:1px solid var(--line-hi);flex:none"></span>')
+  const paint = v => { const c = colour(v); sw.style.background = c ?? 'transparent'; sw.style.visibility = c ? 'visible' : 'hidden' }
+  paint(value)
+  const raw = hexField(isRaw ? value.slice(0, 7) : colour(value) ?? '#888888', v => { onSet(v); paint(v) })
+  raw.hidden = sel.value !== '#'
+  sel.onchange = () => {
+    if (sel.value === '#') { raw.hidden = false; const v = raw.querySelector('.hex').value; if (isHex(v)) { onSet(v); paint(v) } }
+    else { raw.hidden = true; onSet(sel.value || undefined); paint(sel.value) }
+  }
+  box.append(sw, sel, raw)
+  return box
+}
+
+/** A number the app has its own value for: "App's" ticked leaves it out. */
+function optNum(obj, key, min, max, step, fallback, { appLabel = "App's", onChange } = {}) {
+  const box = el('<span class="ctl"></span>')
+  const auto = el(`<label class="auto"><input type="checkbox"> ${esc(appLabel)}</label>`)
+  const cb = auto.querySelector('input')
+  const range = el(`<input type="range" min="${min}" max="${max}" step="${step}">`)
+  const num = el('<span class="num"></span>')
+  const set = () => { cb.checked = obj[key] === undefined; range.value = obj[key] ?? fallback; num.textContent = obj[key] ?? ''; range.classList.toggle('off', cb.checked) }
+  set()
+  cb.onchange = () => { setKey(obj, key, cb.checked ? undefined : +range.value); set(); (onChange ?? changed)() }
+  range.oninput = () => { obj[key] = +range.value; set(); (onChange ?? changed)() }
+  box.append(range, num, auto)
+  return box
+}
+
+function typeControls(r, { full = true } = {}) {
+  const frag = document.createDocumentFragment()
+  frag.append(row('Font', seg([['', "App's"], ...FAMILIES.map(f => [f, f[0].toUpperCase() + f.slice(1)])], r.fontFamily?.[0] ?? '', v => { setKey(r, 'fontFamily', v ? [v] : undefined); changed({ rerenderPanel: true }) })))
+  frag.append(row('Size', optNum(r, 'fontSize', 11, 28, 1, 14, { onChange: () => { if (r.lineHeight !== undefined && r.lineHeight < r.fontSize) r.lineHeight = r.fontSize; changed() } })))
+  if (full) frag.append(row('Line height', optNum(r, 'lineHeight', 12, 48, 1, 22, { onChange: () => { if (r.fontSize !== undefined && r.lineHeight < r.fontSize) r.lineHeight = r.fontSize; changed() } })))
+  frag.append(row('Weight', seg([['', "App's"], ...WEIGHTS.map(w => [w, w[0].toUpperCase() + w.slice(1)])], r.fontWeight ?? '', v => { setKey(r, 'fontWeight', v || undefined); changed({ rerenderPanel: true }) })))
+  if (full) frag.append(row('Letter spacing', optNum(r, 'letterSpacing', -1, 4, 0.1, 0)))
+  const it = el(`<label class="auto"><input type="checkbox" ${r.italic ? 'checked' : ''}> Italic</label>`)
+  it.querySelector('input').onchange = e => { setKey(r, 'italic', e.target.checked || undefined); changed() }
+  if (full) frag.append(row('Slant', it))
+  frag.append(row('Colour', styleColour(r.color, v => { setKey(r, 'color', v); changed() })))
+  return frag
+}
+
+function boxControls(r, part) {
+  const frag = document.createDocumentFragment()
+  const framed = part && frameOf(part) && frameOf(part).kind !== 'none'
+  frag.append(row('Background', styleColour(r.backgroundColor, v => { setKey(r, 'backgroundColor', v); changed() }, { unsetLabel: 'None' })))
+  if (part) {
+    const f = frameOf(part) ?? { kind: r.fill ? 'custom' : 'none' }
+    const opts = Object.entries(FRAMES).map(([k, v]) => [k, v.label])
+    if (f.kind === 'custom') opts.push(['custom', 'Custom (from JSON)'])
+    frag.append(row('Frame', seg(opts, f.kind, v => {
+      look.editor ??= {}; look.editor.frames ??= {}
+      look.editor.frames[part] = { kind: v, color: f.color ?? 'text-muted' }
+      if (v === 'none') for (const x of variants(part)) delete x.fill
+      changed({ rerenderPanel: true })
+    })))
+    if (framed) frag.append(row('Frame colour', styleColour(f.color ?? 'text-muted', v => { look.editor.frames[part].color = v ?? 'text-muted'; changed() }, { unsetLabel: 'Faint text' })))
+  }
+  if (!framed) {
+    frag.append(row('Border', styleColour(r.borderColor, v => { setKey(r, 'borderColor', v); changed({ rerenderPanel: true }) }, { unsetLabel: 'None' })))
+    if (r.borderColor) frag.append(row('Border width', optNum(r, 'borderWidth', 0, 8, 0.5, 1, { appLabel: '1' })))
+    frag.append(row('Corners', optNum(r, 'radius', 0, 64, 1, 10)))
+  }
+  frag.append(row('Padding across', optNum(r, 'paddingX', 0, 48, 1, 12)))
+  frag.append(row('Padding down', optNum(r, 'paddingY', 0, 48, 1, 10)))
+  const shadowKey = !r.shadow ? '' : r.shadow === 'none' ? 'none' : Object.keys(SHADOWS).find(k => JSON.stringify(SHADOWS[k]) === JSON.stringify(r.shadow)) ?? 'custom'
+  const sopts = [['', "App's"], ['none', 'None'], ['soft', 'Soft'], ['lifted', 'Lifted'], ['glow', 'Glow']]
+  if (shadowKey === 'custom') sopts.push(['custom', 'Custom'])
+  frag.append(row('Shadow', seg(sopts, shadowKey, v => { if (v !== 'custom') setKey(r, 'shadow', v === 'none' ? 'none' : SHADOWS[v]); changed({ rerenderPanel: true }) })))
+  return frag
+}
+
+const TABS = [['colours', 'Colours'], ['type', 'Type'], ['messages', 'Messages'], ['tools', 'Tool rows'], ['parts', 'Parts'], ['look', 'Look']]
+
+function renderTabs() {
+  const t = $('#tabs')
+  t.innerHTML = ''
+  for (const [id, label] of TABS) {
+    const b = el(`<button class="tab" role="tab">${label}</button>`)
+    b.setAttribute('aria-selected', String(tab === id))
+    b.onclick = () => { tab = id; renderTabs(); renderPanel() }
+    t.append(b)
+  }
+}
+
+function renderPanel() {
+  const p = $('#panel')
+  p.innerHTML = ''
+  if (!look) return
+  if (tab === 'colours') {
+    const c = look.colors
+    const modes = modesOf(look)
+    const g = group('Modes', 'A look can be made for dark, for light, or for both. With one, the app shows that mode whatever the person’s setting.')
+    const current = c.only ?? 'both'
+    g.append(seg([['dark', 'Dark only'], ['light', 'Light only'], ['both', 'Both']], current, v => {
+      for (const m of v === 'both' ? ['dark', 'light'] : [v]) c[m] ??= { gray: { anchors: { ...DEFAULTS[m] } } }
+      if (v === 'both') delete c.only; else { c.only = v; delete c[v === 'dark' ? 'light' : 'dark'] }
+      if (!modesOf(look).includes(previewMode)) previewMode = modesOf(look)[0]
+      changed({ rerenderPanel: true }); renderModeSeg()
+    }))
+    p.append(g)
+    for (const m of modes) {
+      const a = (c[m] ??= {}).gray ??= {}
+      a.anchors ??= { ...DEFAULTS[m] }
+      const gm = group(`${m === 'dark' ? 'Dark' : 'Light'} greys`, m === 'light' ? 'In light mode, cards sit lighter than the page, and menus match panels.' : 'The page is the darkest; each later surface the same or lighter. Keep menus close to the page so faint text stays readable.')
+      for (const k of ANCHORS) {
+        if (m === 'light' && k === 'surface-3') continue
+        const has = a.anchors[k] !== undefined
+        const field = hexField(a.anchors[k] ?? DEFAULTS[m][k], v => { a.anchors[k] = v; if (m === 'light' && k === 'surface-2' && a.anchors['surface-3']) a.anchors['surface-3'] = v; changed() })
+        if (!has) field.classList.add('off')
+        let auto = null
+        if (!REQUIRED.has(k)) {
+          auto = el(`<label class="auto"><input type="checkbox" ${has ? '' : 'checked'}> Auto</label>`)
+          auto.querySelector('input').onchange = e => {
+            if (e.target.checked) delete a.anchors[k]; else a.anchors[k] = field.querySelector('.hex').value || DEFAULTS[m][k]
+            if (m === 'light' && k === 'surface-2') { if (a.anchors['surface-2']) a.anchors['surface-3'] = a.anchors['surface-2']; else delete a.anchors['surface-3'] }
+            changed({ rerenderPanel: true })
+          }
+        }
+        gm.append(row(`${ANCHOR_HINT[k]} · ${k}`, field, auto))
+      }
+      p.append(gm)
+    }
+    const gr = group('Roles', 'One colour each. The design system keeps its hue and sets how light it is in each mode, so the swatch may shift a little.')
+    c.roles ??= {}
+    for (const k of ROLES) {
+      const has = c.roles[k] !== undefined
+      const field = hexField(typeof c.roles[k] === 'string' ? c.roles[k] : '#888888', v => { c.roles[k] = v; changed() })
+      if (!has) field.classList.add('off')
+      const auto = el(`<label class="auto"><input type="checkbox" ${has ? '' : 'checked'}> App's</label>`)
+      auto.querySelector('input').onchange = e => { if (e.target.checked) delete c.roles[k]; else c.roles[k] = field.querySelector('.hex').value || '#888888'; changed({ rerenderPanel: true }) }
+      const r = row(k[0].toUpperCase() + k.slice(1), field, auto)
+      r.title = ROLE_HINT[k]
+      gr.append(r)
+      gr.append(el(`<div class="hint" style="margin:-4px 0 6px 128px">${esc(ROLE_HINT[k])}</div>`))
+    }
+    p.append(gr)
+    const gx = group('More')
+    const cm = el(`<label class="auto"><input type="checkbox" ${c.contrast === 'more' ? 'checked' : ''}> Stronger borders and focus rings</label>`)
+    cm.querySelector('input').onchange = e => { setKey(c, 'contrast', e.target.checked ? 'more' : undefined); changed() }
+    gx.append(row('Contrast', cm))
+    for (const m of modes) {
+      const inp = el(`<input class="text" placeholder="App's own" spellcheck="false">`)
+      inp.value = c.codeTheme?.[m] ?? ''
+      inp.onchange = () => { c.codeTheme ??= {}; setKey(c.codeTheme, m, inp.value.trim() || undefined); if (!Object.keys(c.codeTheme).length) delete c.codeTheme; changed() }
+      gx.append(row(`Code theme, ${m}`, inp))
+    }
+    gx.append(el('<div class="hint">A code highlighting theme by name, such as nord. The app keeps its own for a name it doesn’t offer.</div>'))
+    p.append(gx)
+  }
+  if (tab === 'type') {
+    const g1 = group('Body text', 'The words of both kinds of message. Leave size and line height to the app so its text-size setting still works.')
+    g1.append(typeControls(rule('Text')))
+    p.append(g1)
+    const g2 = group('Headings', 'Every heading level alike.')
+    g2.append(typeControls(rule('Heading')))
+    p.append(g2)
+  }
+  if (tab === 'messages') {
+    const g = group('Which')
+    g.append(seg(Object.entries(PARTS), msgPart, v => { msgPart = v; variant = 0; renderPanel() }))
+    const vs = variants(msgPart)
+    const chips = el('<span class="chips"></span>')
+    vs.forEach((_, i) => { const c = el(`<button class="chip">${i + 1}</button>`); c.setAttribute('aria-pressed', String(i === Math.min(variant, vs.length - 1))); c.onclick = () => { variant = i; renderPanel() }; chips.append(c) })
+    if (vs.length < 4) {
+      const add = el('<button class="chip" title="Add a variant: each message takes one of them and keeps it">+</button>')
+      add.onclick = () => { const s = styleOf(look); const list = variants(msgPart).map(clone); list.push(clone(list[list.length - 1] ?? {})); s[msgPart] = list; variant = list.length - 1; changed({ rerenderPanel: true }) }
+      chips.append(add)
+    }
+    if (vs.length > 1) {
+      const rm = el('<button class="chip" title="Remove this variant">−</button>')
+      rm.onclick = () => { const list = variants(msgPart); list.splice(Math.min(variant, list.length - 1), 1); styleOf(look)[msgPart] = list.length === 1 ? list[0] : list; variant = 0; changed({ rerenderPanel: true }) }
+      chips.append(rm)
+    }
+    g.append(row('Variants', chips))
+    g.append(el('<div class="hint">With more than one, each message takes one of them and keeps it.</div>'))
+    p.append(g)
+    const r = msgRule()
+    const gb = group('Box')
+    gb.append(boxControls(r, msgPart))
+    const tilt = el('<span class="ctl"></span>')
+    tilt.append(optNum(r, 'rotate', -3, 3, 0.25, 0, { appLabel: 'None' }))
+    gb.append(row('Tilt', tilt))
+    p.append(gb)
+    const gt = group('Words', 'What this says beats Body text.')
+    gt.append(typeControls(r, { full: false }))
+    p.append(gt)
+  }
+  if (tab === 'tools') {
+    const r = rule('ToolUse')
+    const g = group('Tool rows', 'Each tool call’s row. The app takes a font and a colour for its words, and a box.')
+    g.append(row('Font', seg([['', "App's"], ...FAMILIES.map(f => [f, f[0].toUpperCase() + f.slice(1)])], r.fontFamily?.[0] ?? '', v => { setKey(r, 'fontFamily', v ? [v] : undefined); changed({ rerenderPanel: true }) })))
+    g.append(row('Colour', styleColour(r.color, v => { setKey(r, 'color', v); changed() })))
+    p.append(g)
+    const gb = group('Box')
+    gb.append(boxControls(r, null))
+    p.append(gb)
+  }
+  if (tab === 'parts') {
+    const parts = look.parts ?? {}
+    const setPart = (k, v) => { look.parts ??= {}; setKey(look.parts, k, v || undefined); if (!Object.keys(look.parts).length) delete look.parts; changed({ rerenderPanel: true }) }
+    const toggle = (k, label, hint) => {
+      const g = group(label, hint)
+      g.append(row('', seg([[false, 'Off'], [true, 'On']], !!parts[k], v => setPart(k, v))))
+      return g
+    }
+    p.append(el('<div class="hint" style="padding-top:12px">Things a theme can\u2019t draw, each off unless you turn it on. They draw in this look\u2019s colours, in the desktop app only.</div>'))
+    p.append(toggle('editCards', 'Edit cards', 'Each edit as a small diff card under the app\u2019s own row: line numbers, added and removed lines tinted, long diffs folded with Show more.'))
+    p.append(toggle('shellCards', 'Shell cards', 'Each shell command\u2019s output as a terminal card under its row: the command, its time, failed or interrupted when so, long output folded, Copy output.'))
+    p.append(toggle('quietRows', 'Quiet rows', 'Each tool call as one line: a status dot, the verb in its kind\u2019s colour, the target faint, the time on the right. This replaces the app\u2019s row, so the Tool rows tab\u2019s style no longer shows.'))
+    const gw = toggle('spinnerWords', 'Spinner words', 'The words the working row cycles through in place of the app\u2019s generic one. The app\u2019s own step names (\u201cReading notes.md\u201d) stay.')
+    if (parts.spinnerWords) {
+      const inp = el('<input class="text" spellcheck="false" placeholder="Sorting, Arranging, Pinning up">')
+      inp.value = (look.words ?? []).join(', ')
+      inp.onchange = () => { const words = inp.value.split(',').map(w => w.trim()).filter(Boolean).slice(0, 24); setKey(look, 'words', words.length ? words : undefined); changed() }
+      gw.append(row('Words', inp))
+      gw.append(el('<div class="hint">Separated by commas.</div>'))
+    }
+    p.append(gw)
+  }
+  if (tab === 'look') {
+    const g = group('Name')
+    const nm = el('<input class="text" maxlength="64">'); nm.value = look.name
+    nm.oninput = () => { look.name = nm.value || look.id; look.colors.label = look.name.slice(0, 64); changed() }
+    const ab = el('<input class="text" maxlength="200">'); ab.value = look.about ?? ''
+    ab.oninput = () => { setKey(look, 'about', ab.value || undefined); changed() }
+    g.append(row('Name', nm), row('About', ab), row('File', el(`<span class="hint">${look.builtIn ? `Ships with AgentFlesh. ${look.edited ? 'Your edited copy is' : 'Edits are saved as your own copy'} in ` : ''}~/.claude/agentflesh/looks/${esc(look.id)}.json</span>`)))
+    p.append(g)
+    const gb = group('Session backdrop', 'The page colour behind the conversation, with light at the window\u2019s foot only when something needs you: a faint line when it\u2019s your turn, a soft glow while a permission prompt or question waits, a red line after an error. Nothing while Claude works.')
+    const on = !!look.session?.backdrop
+    gb.append(row('Backdrop', seg([[false, 'Off'], [true, 'Follows the session']], on, v => {
+      if (v) { look.session = { backdrop: true, strength: look.session?.strength ?? 1 } } else delete look.session
+      changed({ rerenderPanel: true }); renderModeSeg()
+    })))
+    if (on) {
+      const strength = el('<span class="ctl"></span>')
+      const range = el('<input type="range" min="0.3" max="1" step="0.05">')
+      const num = el('<span class="num"></span>')
+      range.value = look.session.strength ?? 1; num.textContent = Math.round((look.session.strength ?? 1) * 100) + '%'
+      range.oninput = () => { look.session.strength = +range.value; num.textContent = Math.round(+range.value * 100) + '%'; changed() }
+      strength.append(range, num)
+      gb.append(row('Brightness', strength))
+      gb.append(el('<div class="hint">Over a backdrop the app draws words only on a solid fill, so Claude\u2019s replies and tool rows get the page colour behind them. It matches the page, so nothing shows but the words.</div>'))
+    }
+    if (look.backdrop && !on) gb.append(row('Other backdrop', el('<span class="hint">Set in JSON</span>')))
+    p.append(gb)
+    const gs = group('Sound', 'Not yet. A look that already has one keeps it.')
+    gs.append(row('Sound', el(`<span class="hint">${look.sound ? 'Set in JSON' : 'None'}</span>`)))
+    p.append(gs)
+    const gj = group('JSON', 'The whole look as it is saved. Edit and apply; the id stays.')
+    const ta = el('<textarea spellcheck="false"></textarea>')
+    ta.value = JSON.stringify(look, null, 2)
+    const ap = el('<button class="btn">Apply JSON</button>')
+    const msg = el('<span class="hint"></span>')
+    ap.onclick = () => {
+      try {
+        const next = JSON.parse(ta.value)
+        if (!next || typeof next !== 'object' || !next.colors) throw new Error('a look needs colors')
+        next.id = look.id
+        next.name ??= look.id
+        look = next
+        msg.textContent = 'Applied.'
+        changed({ rerenderPanel: true })
+      } catch (e) { msg.textContent = `Not applied: ${e.message}` }
+    }
+    gj.append(ta, row('', ap, msg))
+    p.append(gj)
+  }
+}
+
+// ---------- Problems ----------
+function renderProblems() {
+  const box = $('#problems')
+  if (!look) { box.innerHTML = ''; return }
+  const b = blocking()
+  const notes = madeError ? [] : (made?.problems ?? []).filter(p => !p.startsWith("Desktop won't paint"))
+  const sw = styleWarnings()
+  let html = ''
+  if (b.length) {
+    html += `<div class="problems"><div class="head" style="color:var(--bad)"><b>Desktop won’t paint this look.</b> Fix this first; until then nothing is saved and sessions keep the last good one.</div><ul>${b.map(p => `<li class="block">${esc(p)}</li>`).join('')}</ul></div>`
+  }
+  if (sw.length) {
+    html += `<div class="problems"><div class="head" style="color:var(--warn)"><b>Some style falls back to the app’s colours</b></div><ul>${sw.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`
+  }
+  html += `<details class="problems"><summary>${b.length ? '' : '<span class="ok">✓ Paints.</span>'} <span class="hint">${notes.length} contrast note${notes.length === 1 ? '' : 's'} under the design system’s own bar; these still paint.</span></summary><ul>${notes.map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>`
+  box.innerHTML = html
+}
+
+// ---------- Preview ----------
+function renderModeSeg() {
+  const s = $('#modeSeg')
+  s.innerHTML = ''
+  const modes = look ? modesOf(look) : ['dark']
+  for (const m of ['dark', 'light']) {
+    const b = el(`<button type="button">${m === 'dark' ? 'Dark' : 'Light'}</button>`)
+    b.setAttribute('aria-pressed', String(previewMode === m))
+    b.disabled = !modes.includes(m)
+    if (b.disabled) b.title = 'This look is made for one mode'
+    b.onclick = () => { previewMode = m; renderModeSeg(); renderPreview() }
+    s.append(b)
+  }
+  const ph = $('#phaseSeg')
+  ph.innerHTML = ''
+  ph.hidden = !look?.session?.backdrop
+  for (const [v, l] of [['working', 'Working'], ['yours', 'Your turn'], ['needs', 'Needs you'], ['error', 'Error']]) {
+    const b = el(`<button type="button">${l}</button>`)
+    b.setAttribute('aria-pressed', String(scenePhase === v))
+    b.onclick = () => { scenePhase = v; renderModeSeg(); renderPreview() }
+    ph.append(b)
+  }
+  const z = $('#sizeSeg')
+  z.innerHTML = ''
+  for (const [v, l] of [[1, 'Text 100%'], [1.15, '115%'], [1.3, '130%']]) {
+    const b = el(`<button type="button">${l}</button>`)
+    b.setAttribute('aria-pressed', String(textScale === v))
+    b.title = 'The app’s text size; sizes the look leaves to the app grow with it'
+    b.onclick = () => { textScale = v; renderModeSeg(); renderPreview() }
+    z.append(b)
+  }
+}
+
+function typeCss(r, base) {
+  const out = { ...base }
+  if (!r) return out
+  if (r.fontFamily) out['font-family'] = CSS_FAMILY[r.fontFamily[0]]
+  if (r.fontSize !== undefined) out['font-size'] = `${r.fontSize}px`
+  if (r.lineHeight !== undefined) out['line-height'] = `${r.lineHeight}px`
+  if (r.fontWeight) out['font-weight'] = CSS_WEIGHT[r.fontWeight]
+  if (r.letterSpacing !== undefined) out['letter-spacing'] = `${r.letterSpacing}px`
+  if (r.italic) out['font-style'] = 'italic'
+  if (r.color) out.color = colour(r.color)
+  return out
+}
+// Escaped, since it goes inside a style="…" attribute and font lists hold quotes.
+const cssText = o => esc(Object.entries(o).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => `${k}:${v}`).join(';'))
+
+function frameSvg(vector) {
+  const vb = Array.isArray(vector.viewBox) ? vector.viewBox : [vector.viewBox, vector.viewBox]
+  const paths = vector.paths.map(p => {
+    const o = typeof p === 'string' ? { d: p } : p
+    const c = colour(o.color ?? vector.color) ?? '#888888'
+    return o.strokeWidth ? `<path d="${o.d}" fill="none" stroke="${c}" stroke-width="${o.strokeWidth}"/>` : `<path d="${o.d}" fill="${c}" fill-rule="evenodd"/>`
+  }).join('')
+  return `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${vb[0]}" height="${vb[1]}" viewBox="0 0 ${vb[0]} ${vb[1]}">${paths}</svg>`)}')`
+}
+
+function boxCss(r, defaults) {
+  const box = { ...defaults }
+  let frame = ''
+  if (!r) return { box, frame }
+  if (r.backgroundColor) box.background = colour(r.backgroundColor)
+  if (r.borderColor) box.border = `${r.borderWidth ?? 1}px solid ${colour(r.borderColor)}`
+  if (r.radius !== undefined) box['border-radius'] = Array.isArray(r.radius) ? r.radius.map(x => `${x}px`).join(' ') : `${r.radius}px`
+  const pad = (side, axis) => r[`padding${side}`] ?? r[`padding${axis}`] ?? r.padding
+  const pt = pad('Top', 'Y'), pr = pad('Right', 'X'), pb = pad('Bottom', 'Y'), pl = pad('Left', 'X')
+  if ([pt, pr, pb, pl].some(v => v !== undefined)) {
+    const d = (defaults.padding ?? '0px 0px').split(' ')
+    box.padding = `${pt ?? parseInt(d[0])}px ${pr ?? parseInt(d[1] ?? d[0])}px ${pb ?? parseInt(d[0])}px ${pl ?? parseInt(d[1] ?? d[0])}px`
+  }
+  const sh = r.shadow && r.shadow !== 'none' ? `${r.shadow.x ?? 0}px ${r.shadow.y ?? 0}px ${r.shadow.blur ?? 0}px ${colour(r.shadow.color)}` : null
+  if (r.shadow === 'none') box['box-shadow'] = 'none'
+  if (r.fill?.vector) {
+    const v = r.fill.vector
+    const s = Array.isArray(v.slice) ? v.slice : [v.slice ?? 0, v.slice ?? 0, v.slice ?? 0, v.slice ?? 0]
+    delete box.background; delete box.border; box['border-radius'] = '0'
+    frame = `<div class="fr" style="border-width:${s.map(x => `${x}px`).join(' ')};border-image:${frameSvg(v)} ${s.join(' ')} fill / ${s.map(x => `${x}px`).join(' ')} ${v.repeat ? 'round' : 'stretch'};${sh ? `filter:drop-shadow(${sh})` : ''}"></div>`
+  } else if (r.fill?.gradient) {
+    const g = r.fill.gradient
+    const stops = g.stops.map(s => typeof s === 'string' ? colour(s) : `${colour(s.color)} ${s.at * 100}%`).join(', ')
+    box.background = g.shape === 'radial' ? `radial-gradient(${stops})` : `linear-gradient(${g.angle ?? 180}deg, ${stops})`
+    if (sh) box['box-shadow'] = sh
+  } else if (sh) box['box-shadow'] = sh
+  if (r.rotate) box.transform = `rotate(${r.rotate}deg)`
+  return { box, frame }
+}
+
+function renderPreview() {
+  const host = $('#preview')
+  if (!look) { host.innerHTML = ''; return }
+  const C = n => colour(n) ?? '#888888'
+  const s = look.style ?? {}
+  const page = C('surface-0')
+  const base = { 'font-family': CSS_FAMILY.sans, 'font-size': `${14 * textScale}px`, 'line-height': `${22 * textScale}px`, color: C('text-primary') }
+  const textCss = typeCss(s.Text, base)
+  const headCss = typeCss(s.Heading, { 'font-size': `${17 * textScale}px`, 'font-weight': 600 })
+  const vs = part => Array.isArray(s[part]) ? s[part] : [s[part]]
+  const msg = (part, i, inner) => {
+    const r = vs(part)[i % vs(part).length]
+    const defaults = part === 'UserMessage' ? { background: C('surface-2'), 'border-radius': '14px', padding: '10px 14px' } : { padding: '0px 0px' }
+    const { box, frame } = boxCss(r, defaults)
+    const words = typeCss(r, textCss)
+    return `<div class="m ${part === 'UserMessage' ? 'user' : 'asst'}" style="${cssText({ ...words, ...box })}">${frame}<div class="in">${inner}</div></div>`
+  }
+  const tr = s.ToolUse
+  const { box: tbox, frame: tframe } = boxCss(tr, {})
+  const tcss = { 'font-family': tr?.fontFamily ? CSS_FAMILY[tr.fontFamily[0]] : CSS_FAMILY.sans, 'font-size': `${13 * textScale}px`, color: tr?.color ? C(tr.color) : C('text-secondary'), ...tbox, position: 'relative' }
+  const parts = look.parts ?? {}
+  const card = made ? cardStyle(made.theme, nameTable(makeColorsSource), previewMode) : null
+  const kindColour = { Read: C('text-secondary'), Edit: C('text-accent'), Shell: C('text-success') }
+  const appTool = (verb, target, dot) => `<div class="t" style="${cssText(tcss)}">${tframe}<span class="in" style="position:relative;z-index:1;display:flex;gap:8px"><span style="color:${dot}">●</span><b>${verb}</b><span style="opacity:.8">${target}</span></span></div>`
+  // A quiet row: the app's font (a row of Text can't choose one), dot, verb, target, time.
+  const quietTool = (verb, target, time) => `<div style="display:flex;gap:8px;font-family:${esc(CSS_FAMILY.sans)};font-size:${13 * textScale}px;align-items:baseline"><span style="color:${card.palette.ok}">●</span><span style="color:${kindColour[verb] ?? C('text-secondary')}">${verb}</span><span style="color:${card.palette.ink3};flex:1">${target}</span><span style="color:${card.palette.ink3}">${time}</span></div>`
+  const cardImg = c => `<div style="padding-left:16px"><img alt="" src="data:image/svg+xml,${encodeURIComponent(c.svg)}" style="width:100%;max-width:${c.width}px;display:block"></div>`
+  const tool = (verb, target, dot, quiet, time, result) => (parts.quietRows && card ? quietTool(quiet, target, time) : appTool(verb, target, dot)) + (result ?? '')
+  const W = 70 // columns, for the cards' width in the preview
+  const editCard = parts.editCards && card ? cardImg(diffCard(card, { path: 'looks/lightbox.json', isNew: false, added: 2, removed: 1, hunks: [{ oldStart: 41, newStart: 41, lines: ['   "ToolUse": {', '-    "color": "text-secondary"', '+    "color": "text-muted",', '+    "fontFamily": ["mono"]', '   }'] }] }, 'looks/lightbox.json', W, false)) : ''
+  const shellCardHtml = parts.shellCards && card ? cardImg(shellCard(card, { stdout: Array.from({ length: 18 }, (_, i) => i < 17 ? `(pass) test ${i + 1}` : '17 pass, 0 fail').join('\n'), stderr: '', interrupted: false }, 'npm test', false, '4.2s', W, false)) : ''
+  const working = parts.spinnerWords && look.words?.length ? look.words[0] : 'Working'
+  const codeBg = C('surface-1'), kw = C('text-accent'), str = C('text-success'), lit = C('text-pro'), nm = C('text-danger'), mut = C('text-muted')
+  let ground = page
+  if (look.session?.backdrop && made) {
+    const modes = modesOf(look)
+    const pages = Object.fromEntries(modes.map(m => [m, pageColour(made.theme, m, makeColorsSource) ?? colour('surface-0', m)]))
+    // The preview shows one mode at a time, so the scene gets that mode's page alone.
+    const svg = sceneSvg({ phase: scenePhase, page: { [previewMode]: pages[previewMode] }, accent: look.colors.roles?.accent ?? '#93a6ff', danger: look.colors.roles?.danger ?? '#f07a7a', strength: look.session.strength ?? 1 })
+    ground = `${page} url('data:image/svg+xml,${encodeURIComponent(svg)}') center / 100% 100% no-repeat`
+  }
+  host.innerHTML = `
+  <div class="app" style="background:${esc(ground)};color:${C('text-primary')}">
+    <div class="chrome" style="border-bottom:1px solid ${C('border')};color:${mut}"><i style="background:${C('surface-3')}"></i><i style="background:${C('surface-3')}"></i><i style="background:${C('surface-3')}"></i>&nbsp; ${esc(look.name)} · ${previewMode}</div>
+    <div class="convo" style="${cssText(textCss)}">
+      ${msg('UserMessage', 0, '<p>Can you make the tool rows quieter, then run the tests?</p>')}
+      ${msg('AssistantMessage', 0, `<h3 style="${cssText(headCss)}">Plan</h3><p>I'll tone the rows down to the faint grey and keep <code style="background:${codeBg}">mono</code> for their words. Then:</p><ul><li>run the tests</li><li>check the look still paints</li></ul>`)}
+      ${tool('Read', 'register.tsx', C('text-success'), 'Read', '0.1s')}
+      ${tool('Edit', 'looks/lightbox.json', C('text-success'), 'Edit', '0.2s', editCard)}
+      ${tool('Bash', 'npm test', C('text-success'), 'Shell', '4.2s', shellCardHtml)}
+      <div class="codeblock appown" style="background:${codeBg};color:${C('text-secondary')}"><span style="color:${kw}">const</span> <span style="color:${nm}">look</span> = <span style="color:${kw}">await</span> loadLook($, <span style="color:${str}">'lightbox'</span>)
+<span style="color:${kw}">if</span> (!look) <span style="color:${kw}">return</span> <span style="color:${lit}">null</span>  <span style="color:${mut}">// keep the last one</span></div>
+      ${msg('AssistantMessage', 1, '<p>Done. The rows are quieter and all 15 tests pass.</p>')}
+      ${msg('UserMessage', 1, '<p>Nice. Now clean up the old files.</p>')}
+      <div style="display:flex;gap:8px;align-items:center;color:${C('text-secondary')};font-size:${13 * textScale}px"><span style="color:${C('text-accent')}">✻</span>${esc(working)}…</div>
+      <div class="perm appown" style="background:${C('surface-2')};border:1px solid ${C('border')}">
+        <div><b>Allow Bash?</b> <span style="color:${C('text-secondary')}">rm -rf build/</span></div>
+        <div class="acts"><span style="background:${C('fill-accent')};color:${[page, C('text-primary')].sort((a, b) => contrast(b, C('fill-accent')) - contrast(a, C('fill-accent')))[0]}">Allow once</span><span style="border:1px solid ${C('border')}">Deny</span></div>
+      </div>
+    </div>
+    <div class="composer appown" style="background:${C('surface-1')};border:1px solid ${C('border')};color:${mut}">Reply to Claude…</div>
+  </div>
+  <p class="hint note">Approximate: fonts are your Mac’s generic ones, and the app’s own colours are worked out from this look the way makeColors names them. Code blocks, permission prompts and the message box keep the app’s own look.</p>`
+}
+
+// ---------- Wiring ----------
+function renderAll() { renderTop(); renderRail(); renderTabs(); renderPanel(); renderProblems(); renderModeSeg(); renderPreview() }
+
+$('#live').onchange = e => { live = e.target.checked; try { localStorage.setItem('af-live', live ? '1' : '0') } catch {} ; if (live) save(true); renderTop() }
+$('#saveBtn').onclick = () => save(false)
+$('#useBtn').onclick = async () => {
+  try { await save(true); await api('/api/use', { id: look.id }); state.using = look.id; renderTop(); renderRail() } catch (e) { flash(e.message) }
+}
+$('#revertBtn').onclick = () => { look = JSON.parse(opened.get(look.id)); changed({ rerenderPanel: true }); if (!live) renderTop() }
+$('#deleteBtn').onclick = async () => {
+  if (!deleteArmed) { deleteArmed = true; renderTop(); setTimeout(() => { deleteArmed = false; renderTop() }, 4000); return }
+  deleteArmed = false
+  try {
+    const id = look.id
+    await api('/api/delete', { id })
+    for (const m of [drafts, opened, savedText]) m.delete(id)
+    state = await api(`/api/state${SESSION ? `?session=${encodeURIComponent(SESSION)}` : ''}`)
+    for (const l of state.looks) if (!savedText.has(l.id)) savedText.set(l.id, JSON.stringify(l))
+    select(state.looks.some(l => l.id === id) ? id : state.using)
+  } catch (e) { flash(e.message) }
+}
+$('#sessionPill').onclick = async () => {
+  const mode = state.session.mode === 'off' ? 'inherit' : 'off'
+  try { await api('/api/session', { id: SESSION, mode }); state.session.mode = mode; renderTop() } catch (e) { flash(e.message) }
+}
+const closeNew = () => { $('#newForm').hidden = true; $('#lookActions').hidden = false }
+$('#newCancel').onclick = closeNew
+$('#newName').onkeydown = e => { if (e.key === 'Enter') $('#newGo').click(); if (e.key === 'Escape') closeNew() }
+$('#newGo').onclick = async () => {
+  const name = $('#newName').value.trim()
+  if (!name) return
+  const slug = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'look'
+  let id = slug, n = 2
+  while (state.looks.some(l => l.id === id)) id = `${slug}-${n++}`
+  const next = clone(look)
+  Object.assign(next, { id, name, builtIn: false })
+  delete next.edited
+  next.colors.label = name.slice(0, 64)
+  delete next.about
+  try {
+    await api('/api/look', { look: next })
+    state.looks.push(next)
+    savedText.set(id, JSON.stringify(next))
+    closeNew()
+    select(id)
+  } catch (e) { flash(e.message) }
+}
+window.addEventListener('beforeunload', e => { if (!live && look && JSON.stringify(look) !== savedText.get(look.id)) e.preventDefault() })
+
+async function boot() {
+  await loadNames()
+  state = await api(`/api/state${SESSION ? `?session=${encodeURIComponent(SESSION)}` : ''}`)
+  for (const l of state.looks) savedText.set(l.id, JSON.stringify(l))
+  // ?look=, ?tab=, ?mode=, ?phase= open the editor on a view: for links and pictures.
+  const q = new URLSearchParams(location.search)
+  if (q.get('view') === 'preview') document.body.classList.add('only-preview')
+  if (TABS.some(([id]) => id === q.get('tab'))) tab = q.get('tab')
+  if (['dark', 'light'].includes(q.get('mode'))) previewMode = q.get('mode')
+  if (['working', 'yours', 'needs', 'error'].includes(q.get('phase'))) scenePhase = q.get('phase')
+  const first = state.looks.some(l => l.id === q.get('look')) ? q.get('look') : state.looks.some(l => l.id === state.using) ? state.using : state.looks[0]?.id
+  select(first)
+}
+boot().catch(e => { document.body.insertAdjacentHTML('beforeend', `<p style="padding:16px;color:var(--bad)">Couldn’t load: ${esc(e.message)}</p>`) })
+</script>
+</body>
+</html>

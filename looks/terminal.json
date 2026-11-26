@@ -1,0 +1,62 @@
+{
+  "id": "terminal",
+  "name": "Terminal",
+  "about": "A nod to old green terminals, kept readable: mono everywhere, phosphor green on near-black, square boxes.",
+  "colors": {
+    "label": "Terminal",
+    "only": "dark",
+    "roles": {
+      "accent": "#4fe08a",
+      "danger": "#ff6b6b",
+      "success": "#b5e655",
+      "warning": "#f2c46d",
+      "pro": "#7fd8f0"
+    },
+    "dark": {
+      "gray": {
+        "anchors": {
+          "surface-0": "#090d0a",
+          "surface-1": "#0e140f",
+          "surface-2": "#121a14",
+          "surface-3": "#141d16",
+          "text-primary": "#c8f0d2",
+          "text-secondary": "#93c7a1",
+          "text-muted": "#75a383"
+        }
+      }
+    }
+  },
+  "style": {
+    "Text": {
+      "fontFamily": [
+        "mono"
+      ],
+      "color": "text-primary"
+    },
+    "Heading": {
+      "fontFamily": [
+        "mono"
+      ],
+      "fontWeight": "bold",
+      "color": "text-accent"
+    },
+    "UserMessage": {
+      "color": "text-primary",
+      "backgroundColor": "surface-1",
+      "borderColor": "text-muted",
+      "borderWidth": 1,
+      "radius": 0,
+      "paddingX": 12,
+      "paddingY": 8
+    },
+    "AssistantMessage": {
+      "color": "text-primary"
+    },
+    "ToolUse": {
+      "fontFamily": [
+        "mono"
+      ],
+      "color": "text-muted"
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "id": "paper",
+  "name": "Paper",
+  "about": "Warm paper by day and lamp-lit paper by night. Serif words; your messages are notes with a folded corner and a slight tilt.",
+  "colors": {
+    "label": "Paper",
+    "roles": {
+      "accent": "#2f6290",
+      "danger": "#b0412f",
+      "success": "#4f7d3c",
+      "warning": "#a8701a",
+      "pro": "#70509a"
+    },
+    "light": {
+      "gray": {
+        "anchors": {
+          "surface-0": "#ece3cf",
+          "surface-1": "#f3ebd9",
+          "surface-2": "#faf5ea",
+          "surface-3": "#faf5ea",
+          "text-primary": "#2b251d",
+          "text-secondary": "#51473a",
+          "text-muted": "#695d4d"
+        }
+      }
+    },
+    "dark": {
+      "gray": {
+        "anchors": {
+          "surface-0": "#1d1813",
+          "surface-1": "#26201a",
+          "surface-2": "#2f2820",
+          "surface-3": "#332b23",
+          "text-primary": "#efe5d3",
+          "text-secondary": "#cdc1ad",
+          "text-muted": "#aa9d88"
+        }
+      }
+    }
+  },
+  "style": {
+    "Text": {
+      "fontFamily": [
+        "serif"
+      ],
+      "color": "text-primary"
+    },
+    "Heading": {
+      "fontFamily": [
+        "serif"
+      ],
+      "fontWeight": "semibold",
+      "italic": true,
+      "color": "text-primary"
+    },
+    "UserMessage": [
+      {
+        "color": "text-primary",
+        "backgroundColor": "surface-2",
+        "paddingX": 16,
+        "paddingY": 12,
+        "shadow": {
+          "y": 2,
+          "blur": 8,
+          "color": "#00000040"
+        },
+        "fill": {
+          "vector": {
+            "viewBox": 48,
+            "slice": 12,
+            "paths": [
+              {
+                "d": "M0 0H48V38L38 48H0Z",
+                "color": "surface-2"
+              },
+              {
+                "d": "M38 48V38H48Z",
+                "color": "surface-0"
+              }
+            ]
+          }
+        },
+        "rotate": -0.8
+      },
+      {
+        "color": "text-primary",
+        "backgroundColor": "surface-2",
+        "paddingX": 16,
+        "paddingY": 12,
+        "shadow": {
+          "y": 2,
+          "blur": 8,
+          "color": "#00000040"
+        },
+        "fill": {
+          "vector": {
+            "viewBox": 48,
+            "slice": 12,
+            "paths": [
+              {
+                "d": "M0 0H48V38L38 48H0Z",
+                "color": "surface-2"
+              },
+              {
+                "d": "M38 48V38H48Z",
+                "color": "surface-0"
+              }
+            ]
+          }
+        },
+        "rotate": 0.6
+      },
+      {
+        "color": "text-primary",
+        "backgroundColor": "surface-2",
+        "paddingX": 16,
+        "paddingY": 12,
+        "shadow": {
+          "y": 2,
+          "blur": 8,
+          "color": "#00000040"
+        },
+        "fill": {
+          "vector": {
+            "viewBox": 48,
+            "slice": 12,
+            "paths": [
+              {
+                "d": "M0 0H48V38L38 48H0Z",
+                "color": "surface-2"
+              },
+              {
+                "d": "M38 48V38H48Z",
+                "color": "surface-0"
+              }
+            ]
+          }
+        },
+        "rotate": -0.3
+      }
+    ],
+    "AssistantMessage": {
+      "color": "text-primary"
+    },
+    "ToolUse": {
+      "fontFamily": [
+        "mono"
+      ],
+      "color": "text-muted"
+    }
+  },
+  "editor": {
+    "frames": {
+      "UserMessage": {
+        "kind": "fold",
+        "color": "surface-0"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+.claude-plugin/types/
+.DS_Store
+__pycache__/
+sessions.json
+using.json
+*.tmp
+looks/.trash/

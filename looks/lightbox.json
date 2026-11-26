@@ -1,0 +1,103 @@
+{
+  "id": "lightbox",
+  "name": "Lightbox",
+  "about": "A dark lightbox: quiet ink, periwinkle accent, your messages framed with faint crop marks. Bright only where something needs you.",
+  "colors": {
+    "label": "Lightbox",
+    "only": "dark",
+    "roles": {
+      "accent": "#93a6ff",
+      "danger": "#f07a7a",
+      "success": "#6fd3a0",
+      "warning": "#f0b45a",
+      "pro": "#b9a8f0"
+    },
+    "dark": {
+      "gray": {
+        "anchors": {
+          "surface-0": "#101215",
+          "surface-1": "#181b20",
+          "surface-2": "#1f232a",
+          "surface-3": "#1f232a",
+          "text-primary": "#e9ebef",
+          "text-secondary": "#aeb5c0",
+          "text-muted": "#828a97"
+        }
+      }
+    }
+  },
+  "style": {
+    "Text": {
+      "fontFamily": [
+        "sans"
+      ],
+      "color": "text-primary"
+    },
+    "Heading": {
+      "fontFamily": [
+        "sans"
+      ],
+      "fontWeight": "semibold",
+      "color": "text-primary"
+    },
+    "UserMessage": {
+      "color": "text-primary",
+      "backgroundColor": "#181b20",
+      "paddingX": 14,
+      "paddingY": 12,
+      "fill": {
+        "vector": {
+          "viewBox": 48,
+          "slice": 12,
+          "paths": [
+            {
+              "d": "M0 0H48V48H0Z",
+              "color": "#181b20"
+            },
+            {
+              "d": "M1.5 9V1.5H9",
+              "strokeWidth": 1,
+              "color": "#5d6470"
+            },
+            {
+              "d": "M39 1.5H46.5V9",
+              "strokeWidth": 1,
+              "color": "#5d6470"
+            },
+            {
+              "d": "M46.5 39V46.5H39",
+              "strokeWidth": 1,
+              "color": "#5d6470"
+            },
+            {
+              "d": "M9 46.5H1.5V39",
+              "strokeWidth": 1,
+              "color": "#5d6470"
+            }
+          ]
+        }
+      }
+    },
+    "AssistantMessage": {
+      "color": "text-primary"
+    },
+    "ToolUse": {
+      "fontFamily": [
+        "mono"
+      ],
+      "color": "text-muted"
+    }
+  },
+  "session": {
+    "backdrop": true,
+    "strength": 1
+  },
+  "editor": {
+    "frames": {
+      "UserMessage": {
+        "kind": "crop",
+        "color": "#5d6470"
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "signal",
+  "name": "Signal",
+  "about": "Very dark and hushed. One bright signal orange, kept for the moments that need you: the backdrop lights at the foot when you are waited on.",
+  "colors": {
+    "label": "Signal",
+    "only": "dark",
+    "roles": {
+      "accent": "#ff8f3d",
+      "danger": "#ff5d5d",
+      "success": "#6fbf8f",
+      "warning": "#e8b04f",
+      "pro": "#a596d8"
+    },
+    "dark": {
+      "gray": {
+        "anchors": {
+          "surface-0": "#0a0b0d",
+          "surface-1": "#111316",
+          "surface-2": "#16181c",
+          "surface-3": "#181a1e",
+          "text-primary": "#d9dbdf",
+          "text-secondary": "#a0a5ad",
+          "text-muted": "#80868f"
+        }
+      }
+    }
+  },
+  "style": {
+    "Text": {
+      "fontFamily": [
+        "sans"
+      ],
+      "color": "text-primary"
+    },
+    "Heading": {
+      "fontFamily": [
+        "sans"
+      ],
+      "fontWeight": "semibold",
+      "color": "text-primary"
+    },
+    "UserMessage": {
+      "color": "text-primary",
+      "backgroundColor": "surface-1",
+      "paddingX": 14,
+      "paddingY": 10,
+      "fill": {
+        "vector": {
+          "viewBox": 48,
+          "slice": 12,
+          "paths": [
+            {
+              "d": "M0 0H48V48H0Z",
+              "color": "surface-1"
+            },
+            {
+              "d": "M0 0H2.5V48H0Z",
+              "color": "border-strong"
+            }
+          ]
+        }
+      }
+    },
+    "AssistantMessage": {
+      "color": "text-secondary"
+    },
+    "ToolUse": {
+      "fontFamily": [
+        "mono"
+      ],
+      "color": "text-muted"
+    }
+  },
+  "session": {
+    "backdrop": true,
+    "strength": 1
+  },
+  "editor": {
+    "frames": {
+      "UserMessage": {
+        "kind": "edge",
+        "color": "border-strong"
+      }
+    }
+  }
+}

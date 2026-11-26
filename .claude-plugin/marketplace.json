@@ -1,0 +1,13 @@
+{
+  "name": "agentflesh",
+  "description": "AgentFlesh: looks for the Claude desktop app's Code tab.",
+  "owner": {
+    "name": "studiotherefore"
+  },
+  "plugins": [
+    {
+      "name": "agentflesh",
+      "source": "./"
+    }
+  ]
+}

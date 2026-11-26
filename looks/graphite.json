@@ -1,0 +1,97 @@
+{
+  "id": "graphite",
+  "name": "Graphite",
+  "about": "Near-monochrome pencil greys with one warm copper accent. No boxes: your messages stand apart by weight and an underline.",
+  "colors": {
+    "label": "Graphite",
+    "roles": {
+      "accent": "#c98a52",
+      "danger": "#d46a63",
+      "success": "#7fa882",
+      "warning": "#c9a45a",
+      "pro": "#9c95b8"
+    },
+    "dark": {
+      "gray": {
+        "anchors": {
+          "surface-0": "#151617",
+          "surface-1": "#1b1c1e",
+          "surface-2": "#212225",
+          "surface-3": "#212225",
+          "text-primary": "#e4e4e2",
+          "text-secondary": "#acacaa",
+          "text-muted": "#8a8a88"
+        }
+      }
+    },
+    "light": {
+      "gray": {
+        "anchors": {
+          "surface-0": "#ecebe8",
+          "surface-1": "#f3f2ef",
+          "surface-2": "#f9f8f6",
+          "surface-3": "#f9f8f6",
+          "text-primary": "#1d1d1c",
+          "text-secondary": "#474745",
+          "text-muted": "#62625f"
+        }
+      }
+    }
+  },
+  "style": {
+    "Text": {
+      "fontFamily": [
+        "sans"
+      ],
+      "color": "text-primary"
+    },
+    "Heading": {
+      "fontFamily": [
+        "sans"
+      ],
+      "fontWeight": "bold",
+      "letterSpacing": 0.2,
+      "color": "text-primary"
+    },
+    "UserMessage": {
+      "color": "text-primary",
+      "fontWeight": "medium",
+      "backgroundColor": "surface-0",
+      "paddingX": 2,
+      "paddingY": 8,
+      "fill": {
+        "vector": {
+          "viewBox": 48,
+          "slice": 12,
+          "paths": [
+            {
+              "d": "M0 0H48V48H0Z",
+              "color": "surface-0"
+            },
+            {
+              "d": "M0 46.5H48V48H0Z",
+              "color": "border-strong"
+            }
+          ]
+        }
+      }
+    },
+    "AssistantMessage": {
+      "color": "text-primary"
+    },
+    "ToolUse": {
+      "fontFamily": [
+        "sans"
+      ],
+      "color": "text-muted"
+    }
+  },
+  "editor": {
+    "frames": {
+      "UserMessage": {
+        "kind": "underline",
+        "color": "border-strong"
+      }
+    }
+  }
+}
